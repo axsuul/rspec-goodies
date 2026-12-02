@@ -125,11 +125,12 @@ module RSpec
           process_id = "foo:#{SecureRandom.hex}"
           job_data = ::Sidekiq.dump_json(
             "queue" => "default",
-            "payload" => {
+            # Sidekiq 6.2+ stores the in-progress job as a JSON string, so Sidekiq::Work#payload returns a string
+            "payload" => ::Sidekiq.dump_json(
               "jid" => jid,
               "class" => worker_class.to_s,
               "args" => args,
-            },
+            ),
             "run_at" => Time.current.to_i,
           )
           process_data = ::Sidekiq.dump_json(
